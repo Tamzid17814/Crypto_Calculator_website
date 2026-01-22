@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculate your cryptocurrency trading profits and losses instantly. Free crypto profit calculator with fee calculations and real-time results.">
+    <title>Crypto Profit Calculator - Calculate Trading Profits & Losses</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f9fafb;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input:hover {
+            border-color: #d1d5db;
+        }
+
+        .results {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 30px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 500;
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .result-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #111827;
+        }
+
+        .profit {
+            color: #10b981;
+        }
+
+        .loss {
+            color: #ef4444;
+        }
+
+        .highlight {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            border-left: 4px solid #667eea;
+        }
+
+        .highlight .result-value {
+            font-size: 1.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-reset:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-reset:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .input-group.error input {
+            border-color: #ef4444;
+        }
+
+        .input-group.error .error-message {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .results {
+                padding: 16px;
+            }
+
+            .result-value {
+                font-size: 1rem;
+            }
+
+            .highlight .result-value {
+                font-size: 1.25rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Crypto Profit Calculator</h1>
+            <p class="subtitle">Calculate your trading profits instantly</p>
+        </header>
+
+        <div class="card fade-in">
+            <form id="calculatorForm">
+                <div class="input-group">
+                    <label for="quantity">Quantity of Coins</label>
+                    <input type="number" id="quantity" step="0.00000001" min="0" placeholder="e.g., 2.5" required>
+                    <span class="error-message">Please enter a valid quantity</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="buyPrice">Buy Price per Coin (USD)</label>
+                    <input type="number" id="buyPrice" step="0.01" min="0" placeholder="e.g., 45000.00" required>
+                    <span class="error-message">Please enter a valid buy price</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="sellPrice">Sell Price per Coin (USD)</label>
+                    <input type="number" id="sellPrice" step="0.01" min="0" placeholder="e.g., 50000.00" required>
+                    <span class="error-message">Please enter a valid sell price</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="feePercentage">Trading Fee (%) - Optional</label>
+                    <input type="number" id="feePercentage" step="0.01" min="0" max="100" placeholder="e.g., 0.5">
+                    <span class="error-message">Fee must be between 0 and 100</span>
+                </div>
+
+                <div class="results" id="results">
+                    <div class="result-item">
+                        <span class="result-label">Total Investment</span>
+                        <span class="result-value" id="totalInvestment">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Gross Revenue</span>
+                        <span class="result-value" id="grossRevenue">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Trading Fees</span>
+                        <span class="result-value" id="tradingFees">$0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Gross Profit/Loss</span>
+                        <span class="result-value" id="grossProfit">$0.00</span>
+                    </div>
+                    
+                    <div class="highlight">
+                        <div class="result-item">
+                            <span class="result-label">Net Profit/Loss</span>
+                            <span class="result-value" id="netProfit">$0.00</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Return on Investment</span>
+                            <span class="result-value" id="profitPercentage">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-reset" id="resetBtn">Reset Calculator</button>
+                </div>
+            </form>
+        </div>
+
+        <footer>
+            <p>Made for crypto traders 🚀</p>
+        </footer>
+    </div>
+
+    <script>
+        class CryptoCalculator {
+            constructor() {
+                this.form = document.getElementById('calculatorForm');
+                this.inputs = {
+                    quantity: document.getElementById('quantity'),
+                    buyPrice: document.getElementById('buyPrice'),
+                    sellPrice: document.getElementById('sellPrice'),
+                    feePercentage: document.getElementById('feePercentage')
+                };
+                this.outputs = {
+                    totalInvestment: document.getElementById('totalInvestment'),
+                    grossRevenue: document.getElementById('grossRevenue'),
+                    tradingFees: document.getElementById('tradingFees'),
+                    grossProfit: document.getElementById('grossProfit'),
+                    netProfit: document.getElementById('netProfit'),
+                    profitPercentage: document.getElementById('profitPercentage')
+                };
+                this.resetBtn = document.getElementById('resetBtn');
+                
+                this.init();
+            }
+
+            init() {
+                Object.values(this.inputs).forEach(input => {
+                    input.addEventListener('input', () => this.calculate());
+                    input.addEventListener('blur', () => this.validateInput(input));
+                });
+
+                this.resetBtn.addEventListener('click', () => this.reset());
+                this.calculate();
+            }
+
+            validateInput(input) {
+                const group = input.parentElement;
+                const value = parseFloat(input.value);
+
+                group.classList.remove('error');
+
+                if (input.hasAttribute('required') && (!input.value || value < 0)) {
+                    group.classList.add('error');
+                    return false;
+                }
+
+                if (input.id === 'feePercentage' && value > 100) {
+                    group.classList.add('error');
+                    return false;
+                }
+
+                return true;
+            }
+
+            calculate() {
+                const quantity = parseFloat(this.inputs.quantity.value) || 0;
+                const buyPrice = parseFloat(this.inputs.buyPrice.value) || 0;
+                const sellPrice = parseFloat(this.inputs.sellPrice.value) || 0;
+                const feePercentage = parseFloat(this.inputs.feePercentage.value) || 0;
+
+                const totalInvestment = quantity * buyPrice;
+                const grossRevenue = quantity * sellPrice;
+                const grossProfit = grossRevenue - totalInvestment;
+                
+                const buyFee = (totalInvestment * feePercentage) / 100;
+                const sellFee = (grossRevenue * feePercentage) / 100;
+                const totalFees = buyFee + sellFee;
+                
+                const netProfit = grossProfit - totalFees;
+                const profitPercentage = totalInvestment > 0 ? (netProfit / totalInvestment) * 100 : 0;
+
+                this.updateDisplay({
+                    totalInvestment,
+                    grossRevenue,
+                    tradingFees: totalFees,
+                    grossProfit,
+                    netProfit,
+                    profitPercentage
+                });
+            }
+
+            updateDisplay(values) {
+                this.outputs.totalInvestment.textContent = this.formatCurrency(values.totalInvestment);
+                this.outputs.grossRevenue.textContent = this.formatCurrency(values.grossRevenue);
+                this.outputs.tradingFees.textContent = this.formatCurrency(values.tradingFees);
+                
+                this.outputs.grossProfit.textContent = this.formatCurrency(values.grossProfit);
+                this.outputs.grossProfit.className = 'result-value ' + this.getProfitClass(values.grossProfit);
+                
+                this.outputs.netProfit.textContent = this.formatCurrency(values.netProfit);
+                this.outputs.netProfit.className = 'result-value ' + this.getProfitClass(values.netProfit);
+                
+                this.outputs.profitPercentage.textContent = this.formatPercentage(values.profitPercentage);
+                this.outputs.profitPercentage.className = 'result-value ' + this.getProfitClass(values.netProfit);
+            }
+
+            formatCurrency(value) {
+                const sign = value >= 0 ? '$' : '-$';
+                return sign + Math.abs(value).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+
+            formatPercentage(value) {
+                const sign = value >= 0 ? '+' : '';
+                return sign + value.toFixed(2) + '%';
+            }
+
+            getProfitClass(value) {
+                if (value > 0) return 'profit';
+                if (value < 0) return 'loss';
+                return '';
+            }
+
+            reset() {
+                this.form.reset();
+                document.querySelectorAll('.input-group').forEach(group => {
+                    group.classList.remove('error');
+                });
+                this.calculate();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new CryptoCalculator();
+        });
+    </script>
+</body>
+</html>
